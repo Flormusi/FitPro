@@ -989,15 +989,16 @@ export const createClientRoutine = async (req: Request, res: Response): Promise<
       }
     });
     
-    // Enviar notificación por email al cliente
-    await EmailService.sendRoutineAssignmentEmail({
+    // Enviar notificación por email al cliente sin bloquear la respuesta:
+    // si el SMTP no responde (Render free bloquea los puertos SMTP), la rutina igual queda creada.
+    EmailService.sendRoutineAssignmentEmail({
       clientName: trainerClientRelation.client.name || 'Cliente',
       clientEmail: trainerClientRelation.client.email,
       routineName: name,
       trainerName: user.name !== null ? user.name : 'Tu entrenador',
       dashboardUrl: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/client/dashboard`,
       routineUrl: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/client/${clientId}/routine/${routine.id}`
-    });
+    }).catch((err) => console.error('Error enviando email de rutina:', err?.message || err));
     
     res.status(201).json({
       status: 'success',
@@ -1117,8 +1118,9 @@ export const assignRoutineToClient = async (req: Request, res: Response): Promis
       routineId
     );
 
-    // Enviar notificación por email al cliente
-    await EmailService.sendRoutineAssignmentEmail({
+    // Enviar notificación por email al cliente sin bloquear la respuesta:
+    // si el SMTP no responde (Render free bloquea los puertos SMTP), la rutina igual queda creada.
+    EmailService.sendRoutineAssignmentEmail({
       clientName: trainerClientRelation.client.name || 'Cliente',
       clientEmail: trainerClientRelation.client.email,
       routineName: routine.name,
@@ -1127,7 +1129,7 @@ export const assignRoutineToClient = async (req: Request, res: Response): Promis
       routineUrl: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/client/${clientId}/routine/${routineId}`,
       startDate,
       endDate
-    });
+    }).catch((err) => console.error('Error enviando email de asignación:', err?.message || err));
 
     res.status(201).json({
       status: 'success',

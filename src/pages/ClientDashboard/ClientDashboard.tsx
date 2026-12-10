@@ -20,7 +20,11 @@ import { clientApi } from '../../services/api';
 import { toast } from 'react-toastify';
 import { formatCurrencyARS, calculateAnnualTotal } from '../../utils/payments';
 import { useSocket } from '../../hooks/useSocket';
+
 import axios from '../../services/axiosConfig';
+
+// Ocultamos el estado de cuotas del alumno hasta que use datos reales del entrenador.
+const SHOW_PAYMENT_STATUS = false;
 
 interface PaymentStatus {
   status: string;
@@ -1335,6 +1339,10 @@ const [lastMessagePreview, setLastMessagePreview] = useState<{ trainerName: stri
             </div>
           </div>
 
+          {/* Estado de Cuotas: oculto hasta que los montos salgan de datos reales cargados por el entrenador
+              (hoy muestra montos de ejemplo: $45.000 por mes, $495.000 anual). */}
+          {SHOW_PAYMENT_STATUS && (
+            <>
           {/* Estado de Cuotas */}
           <div className="dashboard-section payment-management" style={{ marginTop: 16 }}>
             <div className="card bg-[#1c1c38] rounded-xl p-6 shadow-md">
@@ -1479,6 +1487,8 @@ const [lastMessagePreview, setLastMessagePreview] = useState<{ trainerName: stri
               </div>
             </div>
           </div>
+            </>
+          )}
         </div>
       </div>
 

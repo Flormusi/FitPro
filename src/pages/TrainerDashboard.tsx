@@ -22,7 +22,6 @@ import { useNavigate } from "react-router-dom";
 import { trainerApi, AnalyticsData } from "../services/api";
 import api from "../services/api";
 import NotificationCenter from "../components/NotificationCenter";
-import DashboardCharts from "../components/charts/DashboardCharts";
 import RoutineManagement from "../components/RoutineManagement";
 import DemoBanner from "../components/DemoBanner";
 import "./TrainerDashboard.css";
@@ -157,32 +156,12 @@ const TrainerDashboard: React.FC = () => {
           <ChartBarIcon className="section-icon" />
           Resumen general
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="summary-card">
             <UsersIcon className="card-icon" />
             <div className="card-content">
               <h3>Alumnos Activos</h3>
               <p className="card-number">{activeClients}</p>
-              <span className="variation positive">+5% esta semana</span>
-            </div>
-          </div>
-          <div className="summary-card">
-            <FireIcon className="card-icon" />
-            <div className="card-content">
-              <h3>Sesiones Activas Hoy</h3>
-              <p className="card-number">{Math.floor(activeClients * 0.7)}</p>
-              <span className="info-text">Última: hace 2h</span>
-            </div>
-          </div>
-          <div className="summary-card">
-            <ChartBarIcon className="card-icon" />
-            <div className="card-content">
-              <h3>Progreso Promedio</h3>
-              <div className="progress-container">
-                <div className="progress-circle">
-                  <span className="progress-percentage">{activeClients > 0 ? 78 : 0}%</span>
-                </div>
-              </div>
             </div>
           </div>
           <div className="summary-card">
@@ -190,7 +169,7 @@ const TrainerDashboard: React.FC = () => {
             <div className="card-content">
               <h3>Cuotas Vencidas</h3>
               <p className="card-number">{overduePayments}</p>
-              <span className="variation neutral">Todo al día</span>
+              {overduePayments === 0 && <span className="variation neutral">Todo al día</span>}
             </div>
           </div>
           <div className="summary-card">
@@ -251,15 +230,6 @@ const TrainerDashboard: React.FC = () => {
         </div>
       </section>
 
-      {/* Gráficos */}
-      <section className="charts-section">
-        <h2 className="section-title">
-          <ChartBarIcon className="section-icon" />
-          Gráficos de Progreso
-        </h2>
-        <DashboardCharts />
-      </section>
-
       {/* Analíticas */}
       <section className="analytics-section">
         <h2 className="section-title">
@@ -274,7 +244,6 @@ const TrainerDashboard: React.FC = () => {
               <p className="card-number">
                 {analyticsData?.routinesCreated || 0}
               </p>
-              <span className="variation positive">+12% vs periodo anterior</span>
             </div>
           </div>
           <div className="summary-card">
@@ -282,7 +251,6 @@ const TrainerDashboard: React.FC = () => {
             <div className="card-content">
               <h3>Nuevos Clientes</h3>
               <p className="card-number">{analyticsData?.newClients || 0}</p>
-              <span className="variation positive">+15% vs periodo anterior</span>
             </div>
           </div>
           <div className="summary-card">
@@ -292,7 +260,6 @@ const TrainerDashboard: React.FC = () => {
               <p className="card-number">
                 {analyticsData?.progressUpdates || 0}
               </p>
-              <span className="variation positive">+8% actualizaciones</span>
             </div>
           </div>
         </div>
