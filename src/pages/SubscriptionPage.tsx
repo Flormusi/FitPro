@@ -7,7 +7,7 @@ const plans = [
   {
     id: 'STARTER',
     name: 'Starter',
-    price: 8990,
+    price: 30000,
     icon: Star,
     popular: false,
     features: [
@@ -21,7 +21,7 @@ const plans = [
   {
     id: 'PRO',
     name: 'Pro',
-    price: 15990,
+    price: 55000,
     icon: Crown,
     popular: true,
     features: [
@@ -35,7 +35,7 @@ const plans = [
   {
     id: 'UNLIMITED',
     name: 'Ilimitado',
-    price: 24990,
+    price: 90000,
     icon: Zap,
     popular: false,
     features: [
