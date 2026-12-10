@@ -77,13 +77,30 @@ const sendTokenResponse = (user: User, statusCode: number, res: Response): void 
 };
 
 /**
- * Avisa a un webhook externo (por ejemplo n8n) cuando se registra un entrenador.
- * Se configura con la variable SIGNUP_WEBHOOK_URL. Si no está, no hace nada.
+ * Avisa cuando se registra un entrenador: por Telegram (TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID)
+ * y/o por un webhook externo (SIGNUP_WEBHOOK_URL). Sin esas variables no hace nada.
  * Nunca bloquea ni hace fallar el registro.
  */
 const notifyNewTrainerSignup = (user: { id: string; name: string | null; email: string; createdAt?: Date }) => {
+  if (typeof fetch !== 'function') return;
+  const adminUrl = `${process.env.FRONTEND_URL || 'https://fitpro.ar'}/admin`;
+
+  // Aviso por Telegram: TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID
+  const botToken = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  if (botToken && chatId) {
+    const text = `Nuevo registro en FitPro\n${user.name || 'Sin nombre'}\n${user.email}\nActivar: ${adminUrl}`;
+    fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(5000),
+    }).catch((err) => console.error('Error avisando nuevo registro por Telegram:', err?.message || err));
+  }
+
+  // Aviso por webhook genérico (por ejemplo n8n): SIGNUP_WEBHOOK_URL
   const url = process.env.SIGNUP_WEBHOOK_URL;
-  if (!url || typeof fetch !== 'function') return;
+  if (!url) return;
   fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -93,7 +110,7 @@ const notifyNewTrainerSignup = (user: { id: string; name: string | null; email: 
       name: user.name,
       email: user.email,
       createdAt: (user.createdAt || new Date()).toISOString(),
-      adminUrl: `${process.env.FRONTEND_URL || 'https://fitpro.ar'}/admin`,
+      adminUrl,
     }),
     signal: AbortSignal.timeout(5000),
   }).catch((err) => console.error('Error avisando nuevo registro al webhook:', err?.message || err));
