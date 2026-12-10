@@ -76,6 +76,29 @@ const sendTokenResponse = (user: User, statusCode: number, res: Response): void 
   });
 };
 
+/**
+ * Avisa a un webhook externo (por ejemplo n8n) cuando se registra un entrenador.
+ * Se configura con la variable SIGNUP_WEBHOOK_URL. Si no está, no hace nada.
+ * Nunca bloquea ni hace fallar el registro.
+ */
+const notifyNewTrainerSignup = (user: { id: string; name: string | null; email: string; createdAt?: Date }) => {
+  const url = process.env.SIGNUP_WEBHOOK_URL;
+  if (!url || typeof fetch !== 'function') return;
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      event: 'trainer_signup',
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      createdAt: (user.createdAt || new Date()).toISOString(),
+      adminUrl: `${process.env.FRONTEND_URL || 'https://fitpro.ar'}/admin`,
+    }),
+    signal: AbortSignal.timeout(5000),
+  }).catch((err) => console.error('Error avisando nuevo registro al webhook:', err?.message || err));
+};
+
 // REGISTER
 export const register = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -128,6 +151,10 @@ export const register = async (req: Request, res: Response): Promise<void> => {
         subscription: userRole === Role.TRAINER,
       },
     });
+
+    if (userRole === Role.TRAINER) {
+      notifyNewTrainerSignup(user);
+    }
 
     sendTokenResponse(user, 201, res);
   } catch (error: any) {
