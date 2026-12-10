@@ -36,7 +36,13 @@ export const useClientRoutines = (): UseClientRoutinesReturn => {
       console.log('📈 Cantidad de rutinas:', response.data?.length || 0);
       
       if (response.success) {
-        const routinesData = response.data || [];
+        const routinesData: Routine[] = [...(response.data || [])].sort((a: Routine, b: Routine) => {
+          // Primero las rutinas con ejercicios, después la más reciente
+          const aHas = (a.exercises?.length || 0) > 0 ? 1 : 0;
+          const bHas = (b.exercises?.length || 0) > 0 ? 1 : 0;
+          if (aHas !== bHas) return bHas - aHas;
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        });
         console.log('🎯 Estableciendo rutinas:', routinesData);
         setRoutines(routinesData);
       } else {

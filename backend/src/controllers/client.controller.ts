@@ -156,22 +156,10 @@ export const addClientByTrainer = async (req: Request, res: Response): Promise<v
       }
     });
 
-    // Crear una rutina inicial (opcional, ya no es necesaria para la relación)
-    const initialRoutine = await prisma.routine.create({
-      data: {
-        name: 'Rutina Inicial',
-        description: 'Rutina inicial para nuevo cliente',
-        trainerId: trainer.id,
-        clientId: newClient.id,
-        exercises: []
-      }
-    });
-
     const { password: _, ...clientData } = newClient;
     res.status(201).json({ 
       message: 'Client added successfully by trainer', 
-      client: clientData,
-      routine: initialRoutine
+      client: clientData
     });
   } catch (error) {
     console.error('Error adding client by trainer:', error);

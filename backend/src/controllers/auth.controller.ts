@@ -261,7 +261,9 @@ export const forgotPassword = async (req: Request, res: Response): Promise<void>
     const frontendUrl = process.env.FRONTEND_URL || 'https://fitpro.ar';
     const resetUrl = `${frontendUrl}/reset-password/${rawToken}`;
 
-    await EmailService.sendPasswordResetEmail(user.email, user.name || 'Usuario', resetUrl);
+    // Sin await: si el SMTP no responde, el pedido no queda colgado.
+    EmailService.sendPasswordResetEmail(user.email, user.name || 'Usuario', resetUrl)
+      .catch((err: any) => console.error('Error enviando email de reseteo:', err?.message || err));
 
     res.status(200).json(genericResponse);
   } catch (error: any) {
