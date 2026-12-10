@@ -59,14 +59,9 @@ app.use(cookieParser());
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // Middleware de logging para todas las solicitudes
+// Solo método y ruta: nunca headers (Authorization), query ni body.
 app.use((req, res, next) => {
-  console.log(`\n=== SOLICITUD ENTRANTE ===`);
-  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
-  console.log(`Ruta completa: ${req.originalUrl}`);
-  console.log(`Parámetros de consulta:`, req.query);
-  console.log(`Parámetros de ruta:`, req.params);
-  console.log('Headers:', req.headers);
-  console.log(`=========================\n`);
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
   next();
 });
 
